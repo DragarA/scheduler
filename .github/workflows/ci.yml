@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PORT: "3001"
+      DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
+      SWAGGER_USERNAME: test
+      SWAGGER_PASSWORD: test
+      CLERK_SECRET_KEY: sk_test_dummy
+      CLERK_PUBLISHABLE_KEY: pk_test_dummy
+      CLERK_WEBHOOK_SECRET: whsec_dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      - name: Run unit tests
+        run: pnpm test
+      - name: Build API
+        run: pnpm --filter @scheduler-app/api build
